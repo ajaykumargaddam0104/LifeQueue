@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: lifequeue-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: DATABASE_PATH
+        value: /var/data/lifequeue.db
+      - key: BCRYPT_ROUNDS
+        value: "12"
+    disk:
+      name: lifequeue-data
+      mountPath: /var/data
+      sizeGB: 1
