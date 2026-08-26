@@ -3,20 +3,24 @@
 // ============================================================
 
 import { getAuthHeaders } from "./auth";
-// This supports BOTH:
+
+// ============================================================
+// BASE URL
+// ============================================================
 //
-// API.post("/login")
+// Local development:
+//   VITE_API_URL=http://localhost:5000
 //
-// and older code such as:
+// Production:
+//   https://lifequeue.onrender.com
 //
-// fetch(`${API}/api/queues`)
-//
-// This keeps the entire project compatible.
+// If VITE_API_URL is not configured on Vercel,
+// the Render backend will be used automatically.
 // ============================================================
 
 const BASE_URL = (
   import.meta.env.VITE_API_URL ||
-  "http://localhost:5000"
+  "https://lifequeue.onrender.com"
 ).replace(/\/+$/, "");
 
 // ============================================================
@@ -30,6 +34,7 @@ function buildUrl(path = "") {
     return BASE_URL;
   }
 
+  // Already a complete URL
   if (
     value.startsWith("http://") ||
     value.startsWith("https://")
@@ -37,8 +42,10 @@ function buildUrl(path = "") {
     return value;
   }
 
+  // Remove leading slashes
   let cleanPath = value.replace(/^\/+/, "");
 
+  // Add /api automatically
   if (!cleanPath.startsWith("api/")) {
     cleanPath = `api/${cleanPath}`;
   }
@@ -96,11 +103,33 @@ async function handleResponse(response) {
 }
 
 // ============================================================
+// REQUEST ROLE
+// ============================================================
+
+function getRequestRole(path) {
+  const value = String(path || "");
+
+  if (value.includes("/admin")) {
+    return "admin";
+  }
+
+  if (
+    value.includes("/staff") ||
+    value.includes("/entries")
+  ) {
+    return "staff";
+  }
+
+  return "customer";
+}
+
+// ============================================================
 // GET
 // ============================================================
 
 async function get(path, options = {}) {
   const response = await fetch(buildUrl(path), {
+    ...options,
     method: "GET",
 
     headers: {
@@ -110,8 +139,6 @@ async function get(path, options = {}) {
     },
 
     credentials: "include",
-
-    ...options,
   });
 
   return handleResponse(response);
@@ -123,6 +150,7 @@ async function get(path, options = {}) {
 
 async function post(path, body = {}, options = {}) {
   const response = await fetch(buildUrl(path), {
+    ...options,
     method: "POST",
 
     headers: {
@@ -135,8 +163,6 @@ async function post(path, body = {}, options = {}) {
     credentials: "include",
 
     body: JSON.stringify(body),
-
-    ...options,
   });
 
   return handleResponse(response);
@@ -148,6 +174,7 @@ async function post(path, body = {}, options = {}) {
 
 async function put(path, body = {}, options = {}) {
   const response = await fetch(buildUrl(path), {
+    ...options,
     method: "PUT",
 
     headers: {
@@ -160,8 +187,6 @@ async function put(path, body = {}, options = {}) {
     credentials: "include",
 
     body: JSON.stringify(body),
-
-    ...options,
   });
 
   return handleResponse(response);
@@ -173,6 +198,7 @@ async function put(path, body = {}, options = {}) {
 
 async function patch(path, body = {}, options = {}) {
   const response = await fetch(buildUrl(path), {
+    ...options,
     method: "PATCH",
 
     headers: {
@@ -185,8 +211,6 @@ async function patch(path, body = {}, options = {}) {
     credentials: "include",
 
     body: JSON.stringify(body),
-
-    ...options,
   });
 
   return handleResponse(response);
@@ -198,6 +222,7 @@ async function patch(path, body = {}, options = {}) {
 
 async function del(path, options = {}) {
   const response = await fetch(buildUrl(path), {
+    ...options,
     method: "DELETE",
 
     headers: {
@@ -208,8 +233,6 @@ async function del(path, options = {}) {
     },
 
     credentials: "include",
-
-    ...options,
   });
 
   return handleResponse(response);
@@ -218,38 +241,8 @@ async function del(path, options = {}) {
 // ============================================================
 // COMPATIBLE API OBJECT
 // ============================================================
-//
-// IMPORTANT:
-//
-// `new String(BASE_URL)` means:
-//
-// `${API}`
-//
-// still works.
-//
-// At the same time:
-//
-// API.get()
-// API.post()
-//
-// also work.
-// ============================================================
 
 const API = new String(BASE_URL);
-
-function getRequestRole(path) {
-  const value = String(path || "");
-
-  if (value.includes("/admin")) {
-    return "admin";
-  }
-
-  if (value.includes("/staff") || value.includes("/entries")) {
-    return "staff";
-  }
-
-  return "customer";
-}
 
 API.get = get;
 API.post = post;
@@ -258,6 +251,10 @@ API.patch = patch;
 API.delete = del;
 
 API.baseURL = BASE_URL;
+
+// ============================================================
+// EXPORT
+// ============================================================
 
 export { API };
 
