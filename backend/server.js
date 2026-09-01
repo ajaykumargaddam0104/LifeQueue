@@ -18,6 +18,12 @@ const NODE_ENV =
 const IS_PRODUCTION =
   NODE_ENV === "production";
 
+const FRONTEND_ORIGIN =
+  process.env.FRONTEND_URL ||
+  (IS_PRODUCTION
+    ? "https://life-queue-phi.vercel.app"
+    : "http://localhost:5173");
+
 const BCRYPT_ROUNDS =
   Number(process.env.BCRYPT_ROUNDS) || 12;
 
@@ -35,9 +41,7 @@ if (!AUTH_SECRET) {
 
 app.use(
   cors({
-    origin:
-      process.env.FRONTEND_URL ||
-      "http://localhost:5173",
+    origin: FRONTEND_ORIGIN,
     credentials: true,
   })
 );

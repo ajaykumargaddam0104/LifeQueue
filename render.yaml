@@ -11,7 +11,7 @@ services:
       - key: AUTH_SECRET
         generateValue: true
       - key: FRONTEND_URL
-        sync: false
+        value: https://life-queue-phi.vercel.app
       - key: DATABASE_PATH
         value: /var/data/lifequeue.db
       - key: BCRYPT_ROUNDS
